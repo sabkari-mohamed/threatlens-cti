@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "threatlens"
+version = "2.0.0"
+description = "CTI IOC enrichment, risk scoring, MITRE ATT&CK mapping & analyst reports"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Mohamed SABKARI" }]
+keywords = ["cti", "threat-intelligence", "ioc", "mitre-attack", "stix", "misp", "security"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: MIT License",
+]
+dependencies = [
+    "requests>=2.28",
+    "python-whois>=0.8",
+    "dnspython>=2.3",
+    "scikit-learn>=1.2",
+    "numpy>=1.23",
+    "pandas>=1.5",
+    "joblib>=1.2",
+    "jinja2>=3.1",
+    "rich>=13.0",
+    "flask>=2.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+threatlens = "threatlens:main"
+
+[project.urls]
+Homepage = "https://example.com/threatlens"
+
+[tool.setuptools]
+py-modules = ["threatlens"]
+
+[tool.setuptools.packages.find]
+include = ["modules*", "ml*", "web*"]
+
+[tool.setuptools.package-data]
+web = ["templates/*.html", "static/*"]
+"*" = ["templates/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,10 @@
+# Normalize line endings: store LF in the repo, check out native on Windows.
+* text=auto eol=lf
+
+# Treat report/template assets as text too.
+*.html text
+*.css  text
+*.js   text
+*.md   text
+*.ini  text
+*.toml text

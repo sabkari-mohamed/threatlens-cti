@@ -1,0 +1,13 @@
+.git
+.github
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+output/
+config/config.ini
+ml/model.pkl
+ml/model_card.json
+*.md
+screenshots/
+docs/

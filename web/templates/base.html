@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}ThreatLens{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="{{ url_for('index') }}">Threat<span>Lens</span></a>
+  <span class="tag">CTI IOC Enrichment &amp; Scoring</span>
+  <span class="ver">v{{ version }}</span>
+</nav>
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+<footer class="foot">
+  ThreatLens by Mohamed SABKARI · For authorized defensive use only · Sources:
+  VirusTotal, AbuseIPDB, OTX, abuse.ch ThreatFox / URLhaus / MalwareBazaar,
+  WHOIS/DNS · MITRE ATT&amp;CK
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

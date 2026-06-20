@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}ThreatLens — Scan IOCs{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <h1>Enrich &amp; score indicators of compromise</h1>
+  <p>Paste IOCs (IPs, domains, URLs, hashes, emails — defanged is fine). ThreatLens
+     enriches them across multiple threat-intel sources, scores risk with an
+     explainable engine, maps MITRE ATT&amp;CK, and builds analyst reports.</p>
+</section>
+
+{% if error %}<div class="alert">{{ error }}</div>{% endif %}
+
+<form class="card form" method="post" action="{{ url_for('scan') }}"
+      enctype="multipart/form-data" id="scan-form">
+  <label class="lbl" for="iocs">Indicators <span class="muted">(one per line or comma-separated, max {{ max_iocs }})</span></label>
+  <textarea id="iocs" name="iocs" rows="9" spellcheck="false"
+    placeholder="8.8.8.8&#10;hxxp://evil[.]com/login&#10;example[.]com&#10;44d88612fea8a8f36de82e1278abb02f"></textarea>
+
+  <div class="row">
+    <div class="field">
+      <label class="lbl">Or upload a file</label>
+      <input type="file" name="file" accept=".txt,.csv,.log">
+    </div>
+    <div class="field">
+      <label class="lbl">Workers</label>
+      <input type="number" name="workers" value="8" min="1" max="32">
+    </div>
+    <div class="field">
+      <label class="lbl">Min export score <span class="muted">(STIX/MISP)</span></label>
+      <input type="number" name="min_export_score" value="50" min="0" max="100">
+    </div>
+  </div>
+
+  <fieldset class="sources">
+    <legend>Sources <button type="button" class="link" id="toggle-all">toggle all</button></legend>
+    {% for m in modules %}
+      <label class="chk"><input type="checkbox" name="modules" value="{{ m }}" checked> {{ m }}</label>
+    {% endfor %}
+  </fieldset>
+
+  <label class="chk ml"><input type="checkbox" name="ml"> Run ML risk scorer (needs a trained model)</label>
+
+  <button type="submit" class="btn" id="submit-btn">Scan</button>
+  <p class="muted small">No API key for a source ⇒ it skips gracefully. Keys read from
+     <code>config/config.ini</code> or env vars.</p>
+</form>
+
+<details class="card api">
+  <summary>JSON API</summary>
+  <pre>curl -s localhost:5000/api/scan -H 'Content-Type: application/json' \
+  -d '{"iocs": ["8.8.8.8", "example.com"], "ml": false}'</pre>
+</details>
+
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

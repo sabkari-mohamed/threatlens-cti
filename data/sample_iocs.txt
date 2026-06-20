@@ -1,0 +1,31 @@
+# ThreatLens sample IOCs — SAFE TEST VALUES ONLY.
+#
+# These are well-known benign / documentation / test indicators. None are live
+# malware or live malicious infrastructure. Use them to demo the pipeline
+# without touching anything dangerous.
+#
+#  - 8.8.8.8 / 1.1.1.1     : public DNS resolvers (benign)
+#  - 192.0.2.10            : RFC 5737 TEST-NET-1 documentation IP (non-routable)
+#  - 198.51.100.23         : RFC 5737 TEST-NET-2 documentation IP (non-routable)
+#  - example.com           : IANA reserved documentation domain (benign)
+#  - google.com            : known-benign domain
+#  - EICAR sha256          : the standard EICAR anti-malware TEST file hash
+#                            (a harmless detection test, NOT real malware)
+#  - defanged example URL  : shows refang handling; resolves to example domain
+
+# IPs
+8.8.8.8
+1.1.1.1
+192.0.2.10
+198.51.100.23
+
+# Domains
+example.com
+google.com
+
+# Defanged indicators (analyst paste style)
+hxxp://example[.]com/login
+test[.]example[.]org
+
+# EICAR test file hash (harmless anti-malware test artifact)
+275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f

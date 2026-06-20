@@ -1,0 +1,32 @@
+# ThreatLens
+
+# Secrets — never commit real API keys
+config/config.ini
+
+# Generated reports + per-run web output + response cache
+output/*
+!output/.gitkeep
+flask_session/
+
+# Trained model + card (regenerable via `python threatlens.py --train`)
+ml/model.pkl
+ml/model_card.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Tooling / OS
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.DS_Store
+Thumbs.db

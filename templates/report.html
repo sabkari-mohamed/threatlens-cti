@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThreatLens CTI Report — {{ run.run_date }}</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --panel2: #1c2330; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+    --malicious: #f85149; --suspicious: #d29922; --low: #2f81f7; --clean: #3fb950;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; }
+  header h1 { margin: 0; font-size: 28px; letter-spacing: .5px; }
+  header h1 .lens { color: var(--accent); }
+  header .meta { color: var(--muted); margin-top: 6px; }
+  .grid-top { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; margin: 26px 0; align-items: stretch; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-content: start; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .card .num { font-size: 30px; font-weight: 700; }
+  .card .lbl { color: var(--muted); text-transform: uppercase; font-size: 11px; letter-spacing: 1px; }
+  .card.malicious .num { color: var(--malicious); }
+  .card.suspicious .num { color: var(--suspicious); }
+  .card.low .num { color: var(--low); }
+  .card.clean .num { color: var(--clean); }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
+  .panel h3 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .donut-wrap { display: flex; align-items: center; gap: 20px; }
+  .legend { font-size: 13px; }
+  .legend div { margin: 4px 0; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+  .bars { display: grid; gap: 8px; }
+  .bar-row { display: grid; grid-template-columns: 130px 1fr 34px; align-items: center; gap: 10px; font-size: 13px; }
+  .bar-track { background: var(--panel2); border-radius: 5px; height: 14px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 5px; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-top: 40px; }
+  .att-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .att-cell { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 12px; }
+  .att-cell b { color: var(--accent); }
+  .att-cell .c { color: var(--muted); margin-left: 6px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0 8px; }
+  .controls input[type=search] {
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 8px 12px; min-width: 240px; font-size: 13px;
+  }
+  .filter-btn {
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+    border-radius: 16px; padding: 5px 13px; cursor: pointer; font-size: 12px;
+  }
+  .filter-btn.active { background: var(--accent); color: #04101f; border-color: var(--accent); font-weight: 600; }
+  .count-note { color: var(--muted); font-size: 12px; margin-left: auto; }
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+  th[data-sort] { cursor: pointer; user-select: none; }
+  th[data-sort]:hover { color: var(--text); }
+  th .arrow { font-size: 10px; opacity: .6; }
+  tr:hover td { background: var(--panel2); }
+  .ioc { font-family: "Cascadia Code", Consolas, monospace; word-break: break-all; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; color: #fff; }
+  .badge.Malicious { background: var(--malicious); }
+  .badge.Suspicious { background: var(--suspicious); color: #1c2330; }
+  .badge.Low { background: var(--low); }
+  .badge.Clean { background: var(--clean); color: #0d1117; }
+  .scorebar { background: var(--panel2); border-radius: 6px; height: 16px; width: 110px; overflow: hidden; }
+  .scorebar > span { display: block; height: 100%; }
+  .scoreval { font-size: 12px; color: var(--muted); margin-left: 6px; }
+  .att { display: inline-block; background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 1px 7px; margin: 1px 2px; font-size: 11px; }
+  .src { color: var(--accent); font-size: 12px; }
+  .ml { font-size: 12px; }
+  .ml .mlbar { background: var(--panel2); border-radius: 5px; height: 10px; width: 80px; display: inline-block; overflow: hidden; vertical-align: middle; }
+  .ml .mlbar > span { display: block; height: 100%; background: var(--suspicious); }
+  details { margin-top: 6px; }
+  summary { cursor: pointer; color: var(--accent); font-size: 12px; }
+  details ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+  details .factors { margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .threats td { background: rgba(248,81,73,.06); }
+  footer { margin-top: 56px; text-align: center; color: var(--muted); font-size: 12px; border-top: 1px solid var(--border); padding-top: 20px; }
+  .empty { color: var(--muted); font-style: italic; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Threat<span class="lens">Lens</span> CTI Report</h1>
+    <div class="meta">Run date: {{ run.run_date }} &nbsp;•&nbsp; {{ run.total_iocs }} IOC(s) analyzed</div>
+  </header>
+
+  <section class="grid-top">
+    <div class="cards">
+      <div class="card"><div class="num">{{ run.total_iocs }}</div><div class="lbl">Total</div></div>
+      <div class="card malicious"><div class="num">{{ run.malicious }}</div><div class="lbl">Malicious</div></div>
+      <div class="card suspicious"><div class="num">{{ run.suspicious }}</div><div class="lbl">Suspicious</div></div>
+      <div class="card low"><div class="num">{{ run.low }}</div><div class="lbl">Low</div></div>
+      <div class="card clean"><div class="num">{{ run.clean }}</div><div class="lbl">Clean</div></div>
+      <div class="panel" style="grid-column: span 4;">
+        <h3>Source coverage (positive hits)</h3>
+        {% if source_coverage %}
+        <div class="bars">
+          {% for s in source_coverage %}
+          <div class="bar-row">
+            <span>{{ s.name }}</span>
+            <span class="bar-track"><span class="bar-fill" style="width: {{ (100 * s.count / run.total_iocs)|round(0, 'floor') }}%;"></span></span>
+            <span>{{ s.count }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}<p class="empty">No positive source hits.</p>{% endif %}
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Verdict distribution</h3>
+      <div class="donut-wrap">
+        <svg id="donut" width="170" height="170" viewBox="0 0 170 170" aria-label="verdict donut">
+          <circle cx="85" cy="85" r="60" fill="none" stroke="var(--panel2)" stroke-width="22"/>
+          <g id="donut-segs" transform="rotate(-90 85 85)"></g>
+          <text id="donut-center" x="85" y="80" text-anchor="middle" font-size="26" fill="var(--text)" font-weight="700">{{ run.total_iocs }}</text>
+          <text x="85" y="100" text-anchor="middle" font-size="11" fill="var(--muted)">indicators</text>
+        </svg>
+        <div class="legend">
+          <div><span class="dot" style="background:var(--malicious)"></span> Malicious <b>&nbsp;{{ run.malicious }}</b></div>
+          <div><span class="dot" style="background:var(--suspicious)"></span> Suspicious <b>&nbsp;{{ run.suspicious }}</b></div>
+          <div><span class="dot" style="background:var(--low)"></span> Low <b>&nbsp;{{ run.low }}</b></div>
+          <div><span class="dot" style="background:var(--clean)"></span> Clean <b>&nbsp;{{ run.clean }}</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% if attack_coverage %}
+  <h2>ATT&amp;CK Coverage</h2>
+  <div class="att-grid">
+    {% for t in attack_coverage %}
+      <div class="att-cell"><b>{{ t.id }}</b> {{ t.name }}<span class="c">×{{ t.count }}</span></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <h2>Top Threats</h2>
+  {% if run.top_threats %}
+  <table class="threats">
+    <thead><tr><th>IOC</th><th>Type</th><th>Score</th><th>Verdict</th><th>Top reason</th></tr></thead>
+    <tbody>
+    {% for t in run.top_threats %}
+      <tr>
+        <td class="ioc">{{ t.ioc }}</td><td>{{ t.type }}</td><td>{{ t.score }}</td>
+        <td><span class="badge {{ t.verdict }}">{{ t.verdict }}</span></td>
+        <td>{{ t.top_reason }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty">No high-scoring threats (score &ge; 50) in this run.</p>
+  {% endif %}
+
+  <h2>All Indicators</h2>
+  <div class="controls">
+    <input type="search" id="search" placeholder="Search IOC, type, source…">
+    <button class="filter-btn active" data-verdict="all">All</button>
+    <button class="filter-btn" data-verdict="Malicious">Malicious</button>
+    <button class="filter-btn" data-verdict="Suspicious">Suspicious</button>
+    <button class="filter-btn" data-verdict="Low">Low</button>
+    <button class="filter-btn" data-verdict="Clean">Clean</button>
+    <span class="count-note" id="count-note"></span>
+  </div>
+  <table id="ioc-table">
+    <thead>
+      <tr>
+        <th data-sort="ioc">IOC <span class="arrow"></span></th>
+        <th data-sort="type">Type <span class="arrow"></span></th>
+        <th data-sort="score">Score <span class="arrow">▼</span></th>
+        <th data-sort="verdict">Verdict <span class="arrow"></span></th>
+        <th>Sources</th>
+        <th>ML</th>
+        <th>ATT&amp;CK</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for rec in run.iocs %}
+      <tr data-ioc="{{ rec.ioc }}" data-type="{{ rec.type }}" data-score="{{ rec.score }}"
+          data-verdict="{{ rec.verdict }}" data-sources="{{ rec.sources_hit|join(' ') }}">
+        <td class="ioc">
+          {{ rec.ioc }}
+          {% if rec.reasons %}
+          <details>
+            <summary>why ({{ rec.reasons|length }})</summary>
+            <ul>{% for reason in rec.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+            {% if rec.ml and rec.ml.available and rec.ml.ml_top_factors %}
+            <div class="factors"><b>ML drivers:</b>
+              {% for f in rec.ml.ml_top_factors %}{{ f.feature }}={{ f.value }}{% if not loop.last %}, {% endif %}{% endfor %}
+            </div>
+            {% endif %}
+          </details>
+          {% endif %}
+        </td>
+        <td>{{ rec.type }}</td>
+        <td>
+          <div class="scorebar"><span style="width: {{ rec.score }}%; background: var(--{{ verdict_color.get(rec.verdict, 'low') }});"></span></div>
+          <span class="scoreval">{{ rec.score }}/100</span>
+        </td>
+        <td><span class="badge {{ rec.verdict }}">{{ rec.verdict }}</span></td>
+        <td class="src">{{ rec.sources_hit|join(", ") if rec.sources_hit else "—" }}</td>
+        <td class="ml">
+          {% if rec.ml and rec.ml.available %}
+            <span class="mlbar"><span style="width: {{ (rec.ml.ml_risk_probability * 100)|round(0,'floor') }}%;"></span></span>
+            {{ "%.2f"|format(rec.ml.ml_risk_probability) }}
+          {% else %}<span class="empty">—</span>{% endif %}
+        </td>
+        <td>
+          {% for t in rec.attack %}<span class="att" title="{{ t.why }}">{{ t.technique_id }}</span>
+          {% else %}<span class="empty">—</span>{% endfor %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <footer>
+    Generated by ThreatLens &nbsp;•&nbsp; by Mohamed SABKARI &nbsp;•&nbsp; For authorized defensive use only<br>
+    Sources: VirusTotal, AbuseIPDB, AlienVault OTX, abuse.ch ThreatFox / URLhaus / MalwareBazaar, WHOIS/DNS &nbsp;•&nbsp; MITRE ATT&amp;CK
+  </footer>
+</div>
+
+<script>
+(function () {
+  // --- Donut chart ---
+  var counts = [
+    {n: {{ run.malicious }}, c: getComputedStyle(document.documentElement).getPropertyValue('--malicious')},
+    {n: {{ run.suspicious }}, c: getComputedStyle(document.documentElement).getPropertyValue('--suspicious')},
+    {n: {{ run.low }}, c: getComputedStyle(document.documentElement).getPropertyValue('--low')},
+    {n: {{ run.clean }}, c: getComputedStyle(document.documentElement).getPropertyValue('--clean')}
+  ];
+  var total = counts.reduce(function (a, b) { return a + b.n; }, 0) || 1;
+  var r = 60, C = 2 * Math.PI * r, offset = 0;
+  var segs = document.getElementById('donut-segs');
+  counts.forEach(function (seg) {
+    if (seg.n <= 0) return;
+    var len = C * seg.n / total;
+    var el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    el.setAttribute('cx', 85); el.setAttribute('cy', 85); el.setAttribute('r', r);
+    el.setAttribute('fill', 'none'); el.setAttribute('stroke', seg.c.trim());
+    el.setAttribute('stroke-width', 22);
+    el.setAttribute('stroke-dasharray', len + ' ' + (C - len));
+    el.setAttribute('stroke-dashoffset', -offset);
+    segs.appendChild(el);
+    offset += len;
+  });
+
+  // --- Table search / filter / sort ---
+  var table = document.getElementById('ioc-table');
+  var tbody = table.querySelector('tbody');
+  var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+  var search = document.getElementById('search');
+  var note = document.getElementById('count-note');
+  var activeVerdict = 'all';
+
+  function apply() {
+    var q = (search.value || '').toLowerCase();
+    var shown = 0;
+    rows.forEach(function (row) {
+      var hay = (row.dataset.ioc + ' ' + row.dataset.type + ' ' + row.dataset.sources).toLowerCase();
+      var okText = hay.indexOf(q) !== -1;
+      var okVerdict = activeVerdict === 'all' || row.dataset.verdict === activeVerdict;
+      var vis = okText && okVerdict;
+      row.style.display = vis ? '' : 'none';
+      if (vis) shown++;
+    });
+    note.textContent = shown + ' / ' + rows.length + ' shown';
+  }
+
+  search.addEventListener('input', apply);
+  document.querySelectorAll('.filter-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      activeVerdict = btn.dataset.verdict;
+      apply();
+    });
+  });
+
+  var sortState = {};
+  table.querySelectorAll('th[data-sort]').forEach(function (th) {
+    th.addEventListener('click', function () {
+      var key = th.dataset.sort;
+      var asc = !sortState[key];
+      sortState = {}; sortState[key] = asc;
+      table.querySelectorAll('th .arrow').forEach(function (a) { a.textContent = ''; });
+      th.querySelector('.arrow').textContent = asc ? '▲' : '▼';
+      rows.sort(function (a, b) {
+        var va = a.dataset[key], vb = b.dataset[key];
+        if (key === 'score') { va = +va; vb = +vb; return asc ? va - vb : vb - va; }
+        return asc ? va.localeCompare(vb) : vb.localeCompare(va);
+      });
+      rows.forEach(function (row) { tbody.appendChild(row); });
+    });
+  });
+
+  apply();
+})();
+</script>
+</body>
+</html>

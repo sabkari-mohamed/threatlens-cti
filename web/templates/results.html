@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}ThreatLens — Results{% endblock %}
+{% block content %}
+
+<div class="results-head">
+  <div>
+    <h1>Scan results</h1>
+    <p class="muted">{{ run.run_date }} · {{ run.total_iocs }} IOC(s)
+      {% if run.modules %}· sources: {{ run.modules|join(', ') }}{% endif %}
+      {% if run.ml_requested and not run.ml_available %}· <span class="warn">ML requested but model not trained</span>{% endif %}
+    </p>
+  </div>
+  <a class="btn ghost" href="{{ url_for('index') }}">New scan</a>
+</div>
+
+<section class="stat-row">
+  <div class="stat"><div class="n">{{ run.total_iocs }}</div><div class="l">Total</div></div>
+  <div class="stat malicious"><div class="n">{{ run.malicious }}</div><div class="l">Malicious</div></div>
+  <div class="stat suspicious"><div class="n">{{ run.suspicious }}</div><div class="l">Suspicious</div></div>
+  <div class="stat low"><div class="n">{{ run.low }}</div><div class="l">Low</div></div>
+  <div class="stat clean"><div class="n">{{ run.clean }}</div><div class="l">Clean</div></div>
+</section>
+
+<section class="downloads">
+  <span class="muted">Download:</span>
+  {% for fn, label in downloads %}
+    <a class="dl" href="{{ url_for('report_file', run_id=run_id, filename=fn) }}?dl=1">{{ label }}</a>
+  {% endfor %}
+  <a class="dl open" href="{{ url_for('report_file', run_id=run_id, filename='threatlens_report.html') }}" target="_blank">Open full report ↗</a>
+</section>
+
+<section class="embed">
+  <iframe title="ThreatLens dashboard"
+          src="{{ url_for('report_file', run_id=run_id, filename='threatlens_report.html') }}"></iframe>
+</section>
+
+{% endblock %}
